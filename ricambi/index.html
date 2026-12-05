@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <title>Ricambi S.D.Garage</title>
 <style>
-:root{color-scheme:light;--bg:#fff;--card:#f6f7f9;--card2:#eef0f3;--tx:#111827;--mu:#5b6472;--bd:#d6dae0;--bd2:#9aa3af;--ac:#fb923c;--ok:#22c55e;--okt:#15803d;--ko:#ef4444;--kot:#dc2626;--wa:#f59e0b;--bl:#2563eb}
+:root{color-scheme:dark;--bg:#46556a;--card:#566679;--card2:#4d5d71;--tx:#e8edf3;--mu:#dbe3ed;--bd:#8697ae;--bd2:#a8b6c9;--ac:#fb923c;--ok:#22c55e;--okt:#4ade80;--ko:#ef4444;--kot:#fca5a5;--wa:#f59e0b;--bl:#60a5fa}
 *{box-sizing:border-box}
 html,body{background:var(--bg)}
 body{margin:0;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.4;padding:14px 18px 60px;max-width:1280px;margin-inline:auto}
@@ -35,22 +35,22 @@ input.f:focus,textarea.f:focus,select.f:focus{outline:3px solid var(--ac);border
 .tabs button{padding:10px 14px;border:2px solid var(--bd);border-radius:10px;background:var(--card);font-weight:800}
 .tabs button.sel{background:var(--ac);border-color:var(--ac);color:#1a0a02}
 .tabs .n{display:inline-block;min-width:22px;text-align:center;background:var(--bd);border-radius:99px;padding:0 6px;margin-left:6px;font-size:.85rem}
-.tabs .sel .n{background:#fff}
+.tabs .sel .n{background:#fff;color:#111}
 table{width:100%;border-collapse:collapse;background:var(--bg);border:2px solid var(--bd);border-radius:12px;overflow:hidden}
 th{text-align:left;font-size:.8rem;color:var(--mu);padding:8px 10px;background:var(--card);border-bottom:2px solid var(--bd)}
 td{padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
-tr.r{cursor:pointer}tr.r:hover td{background:#fff7ed}
+tr.r{cursor:pointer}tr.r:hover td{background:#5d6f84}
 .tg{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;letter-spacing:.06em}
 .cod{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
 .pill{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--bd)}
-.pill.da_cercare{background:#fee2e2;color:#991b1b}.pill.cercato{background:#fef3c7;color:#92400e}.pill.ordinato{background:#dbeafe;color:#1e40af}.pill.arrivato{background:#dcfce7;color:#166534}.pill.annullato{background:#e5e7eb;color:#4b5563}
-.old{background:#fff7ed}
+.pill.da_cercare{background:#7f1d1d;color:#fecaca}.pill.cercato{background:#7a5c1f;color:#fde68a}.pill.ordinato{background:#1d5fa8;color:#dbeafe}.pill.arrivato{background:#166534;color:#dcfce7}.pill.annullato{background:#64748b;color:#f1f5f9}
+.old{background:#5d6f84}
 .grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
 @media(max-width:900px){.grid{grid-template-columns:1fr}.r4,.r3{grid-template-columns:1fr 1fr}}
 .cp{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;background:var(--bg);border:2px dashed var(--bd2);border-radius:8px;padding:3px 9px;cursor:pointer}
 .cp:hover{border-color:var(--ac)}
 .sup{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.hint{background:#eff6ff;border:2px solid #93c5fd;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:.92rem;cursor:pointer}
+.hint{background:#2f5f9e;border:2px solid #7fb0ee;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:.92rem;cursor:pointer}
 .hint:hover{background:#dbeafe}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111827;color:#fff;padding:11px 18px;border-radius:10px;font-weight:700;z-index:50}
 .toast.err{background:var(--kot)}
@@ -178,7 +178,7 @@ function editor(id){
   var autoSel=isNew?'<label>Auto (dalle accettazioni recenti)</label><select class="f" id="sc"><option value="">— scegli l\'auto o scrivi la targa sotto —</option>'+
       SCH.map(function(s){return'<option value="'+s.id+'" data-t="'+h(s.targa||"")+'" data-m="'+h(((s.marca||"")+" "+(s.modello||"")).trim())+'">'+h((s.targa||"?")+" · "+((s.marca||"")+" "+(s.modello||"")).trim()+(s.cliente_nome?" · "+s.cliente_nome:""))+'</option>'}).join("")+'</select>'+
       '<label>Oppure solo targa</label><input class="f" id="tg" placeholder="es. GP709FS" style="text-transform:uppercase">':'';
-  var info=!isNew?'<div class="card" style="background:#fff"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="cp" data-c="'+h(r.targa||"")+'" title="Copia targa">'+h(r.targa||"—")+'</span>'+
+  var info=!isNew?'<div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="cp" data-c="'+h(r.targa||"")+'" title="Copia targa">'+h(r.targa||"—")+'</span>'+
       '<b>'+h(((r.marca||"")+" "+(r.modello||"")).trim())+'</b>'+(r.cliente?'<span class="mu">· '+h(r.cliente)+'</span>':'')+'</div>'+
       (r.telaio?'<div style="margin-top:8px" class="sm">Telaio: <span class="cp" data-c="'+h(r.telaio)+'" title="Copia telaio">'+h(r.telaio)+'</span></div>':'<div class="sm mu" style="margin-top:6px">Telaio non indicato sulla scheda.</div>')+'</div>':'';
   ov.innerHTML='<div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h1>'+(isNew?"Nuova richiesta ricambio":"Richiesta ricambio")+'</h1><button class="btn" id="x">Chiudi</button></div>'+

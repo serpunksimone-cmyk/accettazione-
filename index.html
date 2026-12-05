@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Accettazione S.D.Garage</title>
 <style>
-:root{color-scheme:light;--bg:#ffffff;--card:#f6f7f9;--card2:#eef0f3;--tx:#111827;--mu:#5b6472;--bd:#d6dae0;--bd2:#9aa3af;--ac:#fb923c;--ok:#22c55e;--okt:#15803d;--ko:#ef4444;--kot:#dc2626;--wa:#f59e0b}
+:root{color-scheme:dark;--bg:#46556a;--card:#566679;--card2:#4d5d71;--tx:#e8edf3;--mu:#dbe3ed;--bd:#8697ae;--bd2:#a8b6c9;--ac:#fb923c;--ok:#22c55e;--okt:#4ade80;--ko:#ef4444;--kot:#fca5a5;--wa:#f59e0b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg)}
 body{margin:0;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.4;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 96px);max-width:900px;margin-inline:auto}
@@ -55,8 +55,8 @@ input.targa{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;le
 .steps button .n{opacity:.7;margin-right:4px}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(255,255,255,.96);border-top:1px solid var(--bd);padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px)}
 .bar .in{max-width:900px;margin:0 auto;display:flex;gap:10px}.bar .b{min-height:54px}
-.hist{background:#eff6ff;border:2px solid #93c5fd;border-radius:12px;padding:12px;margin-top:12px;font-size:.95rem}
-.hist b{color:#1d4ed8}.warn{background:#fffbeb;border-color:var(--wa);color:#92400e}
+.hist{background:#2f5f9e;border:2px solid #7fb0ee;border-radius:12px;padding:12px;margin-top:12px;font-size:.95rem}
+.hist b{color:#dbeafe}.warn{background:#7a5c1f;border-color:var(--wa);color:#fde68a}
 /* foto */
 .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .ft{position:relative;aspect-ratio:4/3;border:2px dashed var(--bd2);border-radius:12px;background:var(--card) center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center;font-weight:700;font-size:.95rem}
@@ -371,9 +371,9 @@ function loadOre(){
   var t=(D.targa||"").trim();if(t.length<4){el.innerHTML="";return}
   rpc("acc_ore",A({p_targa:t,p_dal:D.created_at?new Date(D.created_at).getTime()-12*3600000:0})).then(function(o){
     var e2=$("ore");if(!e2||!D||D.targa!==t)return;
-    if(!o.length){e2.innerHTML='<div class="hist" style="background:#f6f7f9;border-color:var(--bd)"><b style="color:var(--tx)">Tempi di lavoro</b><div class="mu sm" style="margin-top:4px">Nessuna timbratura in officina per questa targa dopo l\'accettazione.</div></div>';return}
+    if(!o.length){e2.innerHTML='<div class="hist" style="background:var(--card);border-color:var(--bd)"><b style="color:var(--tx)">Tempi di lavoro</b><div class="mu sm" style="margin-top:4px">Nessuna timbratura in officina per questa targa dopo l\'accettazione.</div></div>';return}
     var tot=0,per={};o.forEach(function(x){var m=oreMin(x);tot+=m;var k=x.name;per[k]=(per[k]||0)+m});
-    e2.innerHTML='<div class="hist" style="background:#f6f7f9;border-color:var(--bd)"><b style="color:var(--tx)">Tempi di lavoro</b> · totale <b style="color:var(--tx)">'+oreFmt(tot)+'</b>'+
+    e2.innerHTML='<div class="hist" style="background:var(--card);border-color:var(--bd)"><b style="color:var(--tx)">Tempi di lavoro</b> · totale <b style="color:var(--tx)">'+oreFmt(tot)+'</b>'+
       '<div class="mu sm" style="margin-top:4px">'+Object.keys(per).map(function(k){return h(k)+' '+oreFmt(per[k])}).join(' · ')+'</div>'+
       '<div style="margin-top:8px">'+o.map(function(x){var m=oreMin(x),lim=x.obj_min||TARGETS[x.type],red=lim&&m>lim;
         return'<div class="ck" style="padding:6px 0"><div class="nm" style="min-width:0">'+dt(x.t_in,false)+' · '+h(x.name)+(x.da?' <span class="mu sm">(da '+h(x.da)+')</span>':'')+'<div class="mu sm">'+h(x.type||"")+(x.descr?' · '+h(x.descr):'')+(lim?' · max '+oreFmt(lim):'')+(x.t_out?'':' · in corso')+'</div></div><b style="'+(red?'color:#dc2626':'')+'">'+oreFmt(m)+(red?' ⏱':'')+'</b></div>'}).join('')+'</div></div>';
