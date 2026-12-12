@@ -769,14 +769,24 @@ function stepLavori(b){
 
 /* ---------- tempario (titolare) ---------- */
 function viewTempario(){
-  $("app").innerHTML='<header><button class="btn" id="bk">← Elenco</button><h1>Tempario</h1></header><div class="card mu sm">Tempi massimi per motore e lavoro. Si aggiornano da soli quando approvi un lavoro con un tempo; qui puoi correggerli o eliminarli. «Tutti i motori» sono i tempi fissi.</div><div id="tpl"><div class="mu">Caricamento…</div></div>';
+  $("app").innerHTML='<header><button class="btn" id="bk">← Elenco</button><h1>Tempario</h1></header><div class="card mu sm">Tempi massimi per motore e lavoro. Si aggiornano da soli quando approvi un lavoro con un tempo; qui puoi correggerli o eliminarli. «Tutti i motori» sono i tempi fissi.</div><div class="card"><b>Aggiungi i tempi della casa madre</b><div class="mu sm" style="margin:6px 0 4px">Scrivi il motore, poi incolla l\'elenco copiato dal portale: una riga per lavoro, col nome e il tempo separati da tab, punto e virgola oppure due spazi. Il tempo vale in ore (1,5 = 1h 30); puoi scrivere anche 1:30 oppure 90 min. Le voci che esistono già vengono aggiornate.</div><label for="tm_m">Motore (come sulla scheda, es. 1.2)</label><input class="f" id="tm_m" list="tm_ml" autocomplete="off" maxlength="80"><datalist id="tm_ml"></datalist><label for="tm_t">Elenco lavori e tempi</label><textarea class="f" id="tm_t" rows="7" placeholder="Distribuzione;5&#10;Sostituzione frizione;3,5&#10;Cinghia servizi  1:15"></textarea><div id="tm_p" style="margin-top:10px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="tm_c">Controlla</button><button class="btn" id="tm_s" style="background:var(--ok);color:#04210f;border-color:var(--ok)">Salva nel tempario</button></div></div><div id="tpl"><div class="mu">Caricamento…</div></div>';
   $("bk").onclick=viewList;
   var T=[];
   var fill=function(){rpc("acc_tempario",A({})).then(function(r){T=r;var g={};r.forEach(function(x){var gk=x.motore_key==="*"?"Tutti i motori":x.motore;(g[gk]=g[gk]||[]).push(x)});
-    $("tpl").innerHTML=Object.keys(g).map(function(m){return'<div class="card"><b>'+h(m)+'</b>'+g[m].map(function(x){var i=T.indexOf(x);
+    var ml=$("tm_ml");if(ml)ml.innerHTML=Object.keys(g).filter(function(k){return k!=="Tutti i motori"}).map(function(k){return'<option value="'+h(k)+'">'}).join("");$("tpl").innerHTML=Object.keys(g).map(function(m){return'<div class="card"><b>'+h(m)+'</b>'+g[m].map(function(x){var i=T.indexOf(x);
       return'<div class="ck"><div class="nm">'+h(x.lavoro)+(x.esterno?'<div class="mu sm">Esterno: '+h(x.esterno)+'</div>':'')+(x.note?'<div class="mu sm">'+h(x.note)+'</div>':'')+'</div>'+
       '<div style="display:flex;gap:8px;align-items:center"><input class="f" data-tm="'+i+'" value="'+tFmt(x.minuti)+'" inputmode="decimal" style="width:96px;min-height:44px;text-align:center;font-weight:800" aria-label="Tempo">'+
       (x.motore_key==="*"?'':'<button class="btn del" data-td="'+i+'" aria-label="Elimina">✕</button>')+'</div></div>'}).join("")+'</div>'}).join("")||'<div class="card mu">Tempario vuoto.</div>'}).catch(function(e){if(!authFail(e))toast(e.message,true)})};
+  function tmParse(txt){return String(txt||"").split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean).map(function(l){var a,b,note="",m;
+    if(/[\t;|]/.test(l)){var p=l.split(/\s*[\t;|]\s*/);a=p[0];b=p[1];note=p.slice(2).join(" ")}
+    else if(m=l.match(/^(.*\S)\s{2,}(\S.*)$/)){a=m[1];b=m[2]}
+    else if(m=l.match(/^(.*\S)\s+((?:\d{1,3}[:.,]\d{1,2}|\d{1,4})(?:\s*(?:h|min|m|minuti)(?:\s*\d{1,2}\s*(?:m|min)?)?)?)$/i)){a=m[1];b=m[2]}
+    var mi=b==null?NaN:tParse(b);return{riga:l,lavoro:(a||"").trim(),minuti:mi,note:note.trim(),ok:!!(a&&a.trim())&&!isNaN(mi)&&mi>=1&&mi<=6000}})}
+  function tmCheck(){var R=tmParse($("tm_t").value);$("tm_p").innerHTML=R.length?'<div class="mu sm">'+R.filter(function(r){return r.ok}).length+' righe valide su '+R.length+'</div>'+R.map(function(r){return r.ok?'<div class="ck"><div class="nm">'+h(r.lavoro)+'</div><b>'+tFmt(r.minuti)+'</b></div>':'<div class="ck"><div class="nm" style="color:var(--kot)">Non capisco: '+h(r.riga)+'</div></div>'}).join(""):'';return R}
+  $("tm_c").onclick=tmCheck;
+  $("tm_s").onclick=function(){var mo=$("tm_m").value.trim();if(!mo){toast("Scrivi il motore",true);return}var R=tmCheck(),ok=R.filter(function(r){return r.ok}),bad=R.length-ok.length;if(!ok.length){toast("Nessuna riga valida",true);return}
+    if(bad&&!confirm(bad+" righe non sono chiare e verranno saltate. Salvo le altre "+ok.length+"?"))return;
+    rpc("acc_tempario_add",{p_o:S.p,p_motore:mo,p_righe:ok.map(function(r){return{lavoro:r.lavoro,minuti:r.minuti,note:r.note}})}).then(function(n){toast(n+" voci salvate per "+mo);$("tm_t").value="";$("tm_p").innerHTML="";fill()}).catch(function(e2){if(!authFail(e2))toast(e2.message,true)})};
   fill();
   $("tpl").onchange=function(e){var i=e.target.dataset.tm;if(i==null)return;var x=T[+i],m=tParse(e.target.value);if(!m||isNaN(m)||m<1||m>6000){toast("Tempo non valido. Esempi: 2:30, 16, 90 min",true);e.target.value=tFmt(x.minuti);return}
     rpc("acc_tempario_set",{p_o:S.p,p_id:x.id,p_minuti:m,p_esterno:x.esterno||"",p_note:x.note||""}).then(function(){toast("Tempo aggiornato");fill()}).catch(function(e2){toast(e2.message,true)})};
